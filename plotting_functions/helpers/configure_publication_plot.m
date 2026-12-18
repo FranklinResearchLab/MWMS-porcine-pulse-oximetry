@@ -1,6 +1,36 @@
 function [f] = configure_publication_plot(f, wide, time_series, short_wide, short_wide_half, wide_tall, custom, dim_w, dim_h)
-%CONFIGURE_PUBLICATION_PLOT Set publication plot formatting
-%   Sets figure size and fonts
+%CONFIGURE_PUBLICATION_PLOT Applies publication figure size and fonts.
+%   f = CONFIGURE_PUBLICATION_PLOT(f) sets figure f to the default
+%   single-panel size (4.1 x 3.45 cm), turns on the axes box, and sets
+%   all text to Helvetica 7 pt.
+%
+%   f = CONFIGURE_PUBLICATION_PLOT(f, wide, time_series, short_wide,
+%   short_wide_half, wide_tall, custom, dim_w, dim_h) selects a preset
+%   size instead. If more than one flag is true, the first one in the
+%   order listed is used.
+%
+%   Inputs:
+%       f               - Figure handle. Must be the current figure.
+%       wide            - (Optional) 17.03 x 9.19 cm.
+%       time_series     - (Optional) 12.34 x 5.19 cm.
+%       short_wide      - (Optional) 17.03 x 4.19 cm.
+%       short_wide_half - (Optional) 8.52 x 4.19 cm.
+%       wide_tall       - (Optional) 17.03 x 14 cm.
+%       custom          - (Optional) dim_w x dim_h cm.
+%       dim_w, dim_h    - (Optional) Width and height in cm used when
+%                         custom is true. Default 4.
+%
+%   Output:
+%       f               - The formatted figure handle.
+%
+%   Notes:
+%       Sizes are width x height of the figure window, set through
+%       f.Position in centimetres (window placed at 5, 5 cm).
+%       Fonts and the box are applied using gcf and gca, so f must be
+%       the current figure. The box is applied to the current axes only
+%       and is skipped for heatmap charts.
+%       Font settings apply to every object with font properties and
+%       override any earlier font sizes.
 
 arguments
     f matlab.ui.Figure
@@ -16,7 +46,6 @@ end
 
 f.Units = 'centimeters';
 if wide
-    % f.Position = [5 5 17.03 11.82];
     f.Position = [5 5 17.03 9.19];
 elseif time_series
     f.Position = [5 5 12.34 5.19];
@@ -29,15 +58,9 @@ elseif wide_tall
 elseif custom
     f.Position = [5 5 dim_w dim_h]; 
 else
-    % f.Position = [5 5 5.19 5.19];
-    % f.Position = [5 5 4.1 4.1];
     f.Position = [5 5 4.1 3.45];
 
 end
-
-% f.Position = [5 5 9.06 9.06]; %for slides
-% f.Position = [5 5 31 11.25];
-% f.Position = [5 5 33 12];
 
 if ~  isa(gca,'matlab.graphics.chart.HeatmapChart')
 box on
@@ -48,13 +71,8 @@ hText = findall(gcf, '-property', 'FontName');
 set(hText, 'FontName', 'Helvetica');
 
 hSize = findall(gcf, '-property', 'FontSize');
-% set(hSize, 'FontSize', 5);
 
 set(hSize, 'FontSize', 7);
-% set(hSize, 'FontSize', 18);
-% set(hSize, 'FontSize', 12);
-% set(hSize, 'FontSize', 12);
-% set(hSize, 'FontSize', 14);
 
 end
 
