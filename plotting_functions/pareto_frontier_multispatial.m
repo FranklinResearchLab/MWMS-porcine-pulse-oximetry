@@ -1,4 +1,41 @@
 function [f] = pareto_frontier_multispatial(metric_tbl_all, PDNum, addCB, fullNames, histories)
+%PARETO_FRONTIER_MULTISPATIAL Plots the Pareto frontier for multi-PD model.
+%   Generates a scatter plot of ARMS versus Differential_Error for
+%   a multiple photodetector configuration (PD).
+%
+%   Each point represents a feature-selection iteration, with colour
+%   indicating its position in the feature-selection process.
+%
+%   Inputs:
+%       metric_tbl_all - Table containing performance metrics for
+%                        all PDs and feature-selection iterations.
+%       PDNum          - PD number to plot.
+%       addCB          - Logical flag indicating whether to add a
+%                        labelled colourbar.
+%       fullNames      - Array of full feature names used for
+%                        colourbar labels.
+%       histories      - Cell array containing feature-selection
+%                        histories for each PD.
+%
+%   Output:
+%       f              - Handle to the generated MATLAB figure.
+%
+%   Data requirements:
+%       metric_tbl_all must contain:
+%           PD                 - Photodetector identifier.
+%           ARMS               - Root mean square error metric.
+%           Differential_Error - Difference in error between
+%                                  pigmentation groups.
+%
+%       The selected PD must contain six ordered iterations.
+%
+%   Dependencies:
+%       slanCM, configure_publication_plot.
+%
+%   Notes:
+%       Only measurements corresponding to PDNum are plotted.
+%       When addCB is enabled, colourbar labels describe the features
+%       included at each stage of feature selection.
 
 % Create figure
 f = figure('Color','w','Position',[100 100 900 900]);
@@ -9,19 +46,14 @@ colour_mat = colormap((slanCM('purples', 6)));
 colour_list = [1 2 3 4 5 6 ];
 scatter(metric_tbl_4.ARMS, metric_tbl_4.Differential_Error, [], colour_list, 'filled', MarkerEdgeColor='black', Marker='square')
 
-% xlabel("ARMS")
-% ylabel("Differential Bias")
-
 colormap(colour_mat);
 
 hold off
-
 
 yticklabels({})
 xticklabels({})
 xticks(3.5:0.5:5.5)
 yticks(-0.5:0.5:3)
-
 
 % Match publication style
 configure_publication_plot(f,0,0,0, 0, 0, 1, 4.09, 4.09);

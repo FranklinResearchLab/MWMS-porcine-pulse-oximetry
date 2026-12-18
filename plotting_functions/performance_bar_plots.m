@@ -1,5 +1,52 @@
 
 function f = performance_bar_plots(means, ciLower, ciUpper)
+%PERFORMANCE_BAR_PLOTS Plots model performance metrics with confidence intervals.
+%   f = PERFORMANCE_BAR_PLOTS(means, ciLower, ciUpper) generates two bar
+%   plots, one for RMSE and one for differential error. Each compares
+%   the clinical reference pulse oximeter, four melanin indices/models
+%   for each of the four single photodetector configurations (PD 1-4),
+%   and the multi-spatial models MS2 and MS3. Each bar shows a mean
+%   value with its bootstrapped confidence interval.
+%
+%   Inputs:
+%       means   - Struct of mean metric values with fields 'RMSE' and
+%                 'Diff'. Each field is a struct containing:
+%                     clinical - Scalar, clinical reference pulse
+%                                oximeter result.
+%                     PD       - 4x4 matrix; row j is the melanin
+%                                index/model (see below), column k is
+%                                PD k.
+%                     MS2      - Scalar, MS2 result.
+%                     MS3      - Scalar, MS3 result.
+%       ciLower - Struct with the same layout as means, containing the
+%                 lower confidence bounds as absolute values (not
+%                 offsets from the mean).
+%       ciUpper - Struct with the same layout as means, containing the
+%                 upper confidence bounds as absolute values.
+%
+%   Output:
+%       f       - 1x2 array of figure handles: f(1) RMSE,
+%                 f(2) differential error.
+%
+%   Melanin indices/models (rows of the PD matrices, left to right
+%   within each PD group):
+%       1 - Uncorrected
+%       2 - Static DW-MI
+%       3 - DW-MI
+%       4 - Single PD spectral
+%
+%   Dependencies:
+%       configure_publication_plot.
+%
+%   Notes:
+%       Bars are drawn at fixed x positions: clinical reference at 1,
+%       PD 1-4 groups centred at 2.2, 3.4, 4.6 and 5.8, MS2 at 7.0 and
+%       MS3 at 8.1. X ticks are placed at these positions.
+%       Confidence intervals are computed upstream by bootstrapping and
+%       may be asymmetric about the mean.
+%       The differential error plot includes a reference line at zero.
+%       After formatting, the y-axis limits are widened by 0.3 at each
+%       end.
 
 %% Plot parameters
 
@@ -102,24 +149,10 @@ for m = 1:2
 
     xlabel(ax,'PD');
 
-    if strcmp(metric,'RMSE')
-
-        % ylabel(ax,'RMSE');
-
-        % text(ax,-0.08,1.02,'h', ...
-        %     'Units','normalized', ...
-        %     'FontWeight','bold');
-
-    else
-
-        % ylabel(ax,'Differential Error');
+    if strcmp(metric,'Diff')
 
         yline(ax,0,'k-', ...
             'LineWidth',0.7);
-        % 
-        % text(ax,-0.08,1.02,'i', ...
-        %     'Units','normalized', ...
-        %     'FontWeight','bold');
 
     end
 

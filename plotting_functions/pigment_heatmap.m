@@ -1,7 +1,51 @@
 function [f] = pigment_heatmap(all_data, filter_column, SpO2_column, MI_column, MI3_column)
-%PIGMENT_HEATMAP Plots pigment heatmap figure
-%   Includes histogram on diagonal, scatter plot on lower triangle, and
-%   correlations on upper triangle
+%PIGMENT_HEATMAP Plots a correlation matrix of pigmentation measures.
+%   f = PIGMENT_HEATMAP(all_data, filter_column, SpO2_column, MI_column,
+%   MCLUT_column) averages five pigmentation measures within each
+%   date/location/pigment group and plots every pair of them against
+%   each other:
+%       diagonal       - histogram of each measure (cropped out of main figure);
+%       lower triangle - scatter of group means, coloured by pigment
+%                        group, with a pooled least-squares line;
+%       upper triangle - Pearson correlation coefficient, shaded by
+%                        value and marked with significance stars (cropped out
+%                        of main figure, but values included on plot).
+%
+%   Inputs:
+%       all_data      - Table of measurements (see Data requirements).
+%       filter_column - Name of the column used to select measurements.
+%       SpO2_column   - Name of the SpO2 prediction column. Used only to
+%                       compute bias, which is not currently plotted.
+%       MI_column     - Name of the custom melanin index column
+%                       plotted as 'MI' (e.g., 'MI_4' or 'MWMSMI').
+%       MI3_column  - Name of the Monte Carlo look-up-table melanin
+%                       estimate column, plotted as 'MC LUT'
+%                       (e.g., 'MCLUT').
+%
+%   Output:
+%       f             - Handle to the generated MATLAB figure.
+%
+%   Data requirements:
+%       all_data must contain:
+%           SaO2, date, location, pigment ('light'/'dark')
+%           Spectrometer_HighRes_MelaninEstimate_Sheet10_ - 'Analytical'
+%           Histology_Area                                 - 'Histology'
+%           ITA_KM                                         - 'KM ITA'
+%           [filter_column], [SpO2_column], [MI_column], [MI3_column]
+%
+%   Dependencies:
+%       my_ref_colours, add_best_fit_line, configure_publication_plot,
+%       slanCM (200 Colormaps, MATLAB File Exchange),
+%       corr (Statistics and Machine Learning Toolbox).
+%
+%   Notes:
+%       Rows are included where filter_column == 1.
+%       Variables are plotted in the order Histology, Analytical,
+%       KM ITA, MC LUT, MI.
+%       Each point is from one date/location/pigment group.
+%       Significance: * p < 0.05, ** p < 0.01, *** p < 0.001;
+%       coefficients with p < 0.05 are shown in bold.
+%       The best-fit lines pool both pigment groups.
 
 % Create figure
 f = figure('Color','w','Position',[100 100 900 900]);
@@ -26,7 +70,6 @@ G_pigment = groupsummary(all_data2, {'date','location', 'pigment'}, 'mean', {'Sp
 G_pigment = removevars(G_pigment, 'GroupCount');
 
 % join pigment dataset to bias datasets
-% G_all = outerjoin(G, G2, 'MergeKeys',true);
 G_all = outerjoin(G, G_pigment, 'MergeKeys', true);
 
 % rename columns and reorder
