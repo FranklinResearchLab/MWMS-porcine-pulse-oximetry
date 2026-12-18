@@ -32,7 +32,7 @@ mas_all_data_pigment.location = cellstr(mas_all_data_pigment.location);
 
 % b - L vs. b
 pigment_info = readtable('pigment_quantification_summary.xlsx'); % this needs to be updated as there is missing data
-in_list =contains( string(erase(pigment_info.SpectrometerLabel, "'")), string(unique(all_data.SpectrometerLabel)));
+in_list = contains(string(erase(pigment_info.SpectrometerLabel, "'")), string(unique(all_data.SpectrometerLabel)));
 pigment_info = pigment_info(in_list,:);
 pigment_labels = unique(all_data(:, ["SpectrometerLabel", "pigment"]));
 pigment_info.SpectrometerLabel = erase(pigment_info.SpectrometerLabel, "'");
